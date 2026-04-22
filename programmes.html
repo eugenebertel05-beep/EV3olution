@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Programmes — Team EV3olution</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@300;400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --surface: #12121a;
+      --card: #1a1a26;
+      --border: #2a2a3d;
+      --accent: #00f5a0;
+      --accent2: #ff6b35;
+      --accent3: #7c6bff;
+      --text: #e8e8f0;
+      --muted: #6b6b8a;
+      --font-head: 'Syne', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: var(--bg); color: var(--text);
+      font-family: var(--font-mono); font-size: 14px;
+      line-height: 1.7; min-height: 100vh;
+    }
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      padding: 18px 40px; display: flex;
+      justify-content: space-between; align-items: center;
+      background: rgba(10,10,15,0.9); backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-logo { font-family: var(--font-head); font-size: 20px; font-weight: 800; color: var(--accent); }
+    .nav-logo span { color: var(--accent2); }
+    .nav-links { display: flex; gap: 32px; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; transition: color 0.2s; }
+    .nav-links a:hover { color: var(--accent); }
+    main { max-width: 900px; margin: 0 auto; padding: 120px 40px 80px; }
+    .page-tag { color: var(--accent); font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 12px; }
+    h1 { font-family: var(--font-head); font-size: clamp(36px, 6vw, 64px); font-weight: 800; letter-spacing: -2px; margin-bottom: 48px; line-height: 1; }
+    .ai-notice {
+      background: var(--surface); border: 1px solid var(--border);
+      border-left: 3px solid var(--accent3);
+      padding: 20px 24px; margin-bottom: 48px;
+      font-size: 12px; color: var(--muted); line-height: 1.8;
+    }
+    .ai-notice strong { color: var(--text); }
+    .prog-section { margin-bottom: 48px; }
+    .prog-ep {
+      font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase;
+      color: var(--accent); margin-bottom: 16px; padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; gap: 8px;
+    }
+    .prog-ep.ep2 { color: var(--accent2); }
+    .prog-card {
+      background: var(--card); border: 1px solid var(--border);
+      padding: 24px 28px; margin-bottom: 2px;
+      display: flex; justify-content: space-between; align-items: center;
+      transition: border-color 0.2s;
+    }
+    .prog-card:hover { border-color: var(--accent); }
+    .prog-info h3 { font-family: var(--font-head); font-size: 18px; font-weight: 700; margin-bottom: 4px; }
+    .prog-info p { color: var(--muted); font-size: 12px; }
+    .prog-lang {
+      padding: 6px 14px; background: var(--surface);
+      border: 1px solid var(--border); font-size: 11px;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--accent3);
+    }
+    .prog-link {
+      color: var(--accent); text-decoration: none;
+      font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
+      padding: 6px 14px; border: 1px solid var(--accent);
+      transition: background 0.2s, color 0.2s;
+    }
+    .prog-link:hover { background: var(--accent); color: var(--bg); }
+    footer {
+      border-top: 1px solid var(--border); padding: 32px 40px;
+      display: flex; justify-content: space-between;
+      color: var(--muted); font-size: 11px;
+    }
+    .footer-logo { font-family: var(--font-head); font-size: 16px; font-weight: 800; color: var(--accent); }
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="index.html" class="nav-logo">EV3<span>olution</span></a>
+    <div class="nav-links">
+      <a href="index.html#equipe">Équipe</a>
+      <a href="index.html#robot">Robot</a>
+      <a href="index.html#missions">Missions</a>
+      <a href="index.html#code">Code</a>
+      <a href="programmes.html" style="color: var(--accent);">Programmes</a>
+    </div>
+  </nav>
+
+  <main>
+    <div class="page-tag">Source code</div>
+    <h1>Nos programmes</h1>
+
+    <div class="ai-notice">
+      <strong>🤖 Utilisation de l'IA :</strong> environ <strong>— %</strong> du code a été généré ou assisté par une IA.
+      Tous les algorithmes ont été relus, compris et maîtrisés par l'équipe.
+      Les stratégies et choix techniques sont les nôtres.
+    </div>
+
+    <!-- ÉPISODE 1 -->
+    <div class="prog-section">
+      <div class="prog-ep">— Épisode 1 · Labyrinthe · RobotC</div>
+
+      <div class="prog-card">
+        <div class="prog-info">
+          <h3>Mission 1 — Sortir du labyrinthe</h3>
+          <p>Algorithme de navigation autonome + détection sortie jaune + rotation 360°</p>
+        </div>
+        <div style="display:flex; align-items:center; gap:12px;">
+          <span class="prog-lang">RobotC</span>
+          <!-- Remplace # par le lien réel vers ton fichier -->
+          <a href="code/mission1.c" class="prog-link" download>Télécharger</a>
+        </div>
+      </div>
+
+      <div class="prog-card">
+        <div class="prog-info">
+          <h3>Mission 2 — Échapper au piège</h3>
+          <p>Détection balise rouge, recul 30 cm, déclenchement pastille, son + sortie</p>
+        </div>
+        <div style="display:flex; align-items:center; gap:12px;">
+          <span class="prog-lang">RobotC</span>
+          <a href="code/mission2.c" class="prog-link" download>Télécharger</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- ÉPISODE 2 -->
+    <div class="prog-section">
+      <div class="prog-ep ep2">— Épisode 2 · Course · EV3 MicroPython</div>
+
+      <div class="prog-card">
+        <div class="prog-info">
+          <h3>Mission 3 — Tours de piste</h3>
+          <p>Suivi de ligne noire, 2 tours, chronomètre, affichage du temps</p>
+        </div>
+        <div style="display:flex; align-items:center; gap:12px;">
+          <span class="prog-lang" style="color: var(--accent2);">MicroPython</span>
+          <a href="code/mission3.py" class="prog-link" download>Télécharger</a>
+        </div>
+      </div>
+
+      <div class="prog-card">
+        <div class="prog-info">
+          <h3>Mission 4 — L'obstacle</h3>
+          <p>Détection ultrason, contournement, pit stop 5s, demi-tour, 2ème sens</p>
+        </div>
+        <div style="display:flex; align-items:center; gap:12px;">
+          <span class="prog-lang" style="color: var(--accent2);">MicroPython</span>
+          <a href="code/mission4.py" class="prog-link" download>Télécharger</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="footer-logo">EV3<span style="color: var(--accent2);">olution</span></div>
+    <div>Projet GEII · 2025–2026</div>
+  </footer>
+</body>
+</html>

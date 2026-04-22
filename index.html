@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Team EV3olution — GEII Robot Project</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@300;400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --surface: #12121a;
+      --card: #1a1a26;
+      --border: #2a2a3d;
+      --accent: #00f5a0;
+      --accent2: #ff6b35;
+      --accent3: #7c6bff;
+      --text: #e8e8f0;
+      --muted: #6b6b8a;
+      --font-head: 'Syne', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 14px;
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+
+    /* ─── NOISE OVERLAY ─── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 1000;
+      opacity: 0.4;
+    }
+
+    /* ─── NAV ─── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      padding: 18px 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(10,10,15,0.85);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-logo {
+      font-family: var(--font-head);
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--accent);
+      letter-spacing: -0.5px;
+    }
+
+    .nav-logo span { color: var(--accent2); }
+
+    .nav-links { display: flex; gap: 32px; }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 12px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover { color: var(--accent); }
+
+    /* ─── HERO ─── */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      padding: 120px 40px 80px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(var(--border) 1px, transparent 1px),
+        linear-gradient(90deg, var(--border) 1px, transparent 1px);
+      background-size: 60px 60px;
+      opacity: 0.3;
+      animation: gridPulse 8s ease-in-out infinite;
+    }
+
+    @keyframes gridPulse {
+      0%, 100% { opacity: 0.3; }
+      50% { opacity: 0.15; }
+    }
+
+    .hero-glow {
+      position: absolute;
+      width: 600px; height: 600px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(0,245,160,0.08) 0%, transparent 70%);
+      top: -100px; right: -100px;
+      animation: glowFloat 6s ease-in-out infinite;
+    }
+
+    .hero-glow2 {
+      position: absolute;
+      width: 400px; height: 400px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,107,53,0.06) 0%, transparent 70%);
+      bottom: -50px; left: 200px;
+      animation: glowFloat 8s ease-in-out infinite reverse;
+    }
+
+    @keyframes glowFloat {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-30px) scale(1.05); }
+    }
+
+    .hero-content { position: relative; z-index: 2; max-width: 1200px; width: 100%; }
+
+    .hero-tag {
+      display: inline-block;
+      padding: 6px 14px;
+      border: 1px solid var(--accent);
+      border-radius: 2px;
+      color: var(--accent);
+      font-size: 11px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      margin-bottom: 28px;
+      animation: fadeInUp 0.6s ease both;
+    }
+
+    .hero-title {
+      font-family: var(--font-head);
+      font-size: clamp(52px, 9vw, 110px);
+      font-weight: 800;
+      line-height: 0.95;
+      letter-spacing: -3px;
+      margin-bottom: 24px;
+      animation: fadeInUp 0.6s 0.1s ease both;
+    }
+
+    .hero-title .line1 { display: block; color: var(--text); }
+    .hero-title .line2 { display: block; color: var(--accent); }
+    .hero-title .line3 { display: block; color: var(--muted); font-size: 55%; }
+
+    .hero-desc {
+      max-width: 480px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.8;
+      margin-bottom: 48px;
+      animation: fadeInUp 0.6s 0.2s ease both;
+    }
+
+    .hero-stats {
+      display: flex;
+      gap: 40px;
+      animation: fadeInUp 0.6s 0.3s ease both;
+    }
+
+    .stat { display: flex; flex-direction: column; gap: 4px; }
+    .stat-num {
+      font-family: var(--font-head);
+      font-size: 36px;
+      font-weight: 800;
+      color: var(--accent);
+    }
+    .stat-label { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; }
+
+    .hero-robot {
+      position: absolute;
+      right: 40px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 320px;
+      height: 320px;
+      animation: fadeInRight 0.8s 0.2s ease both, float 4s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(-50%) translateX(0); }
+      50% { transform: translateY(calc(-50% - 15px)) translateX(5px); }
+    }
+
+    /* ─── SECTIONS ─── */
+    section {
+      padding: 100px 40px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .section-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--accent);
+      font-size: 11px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+
+    .section-tag::before {
+      content: '';
+      display: block;
+      width: 24px;
+      height: 1px;
+      background: var(--accent);
+    }
+
+    .section-title {
+      font-family: var(--font-head);
+      font-size: clamp(32px, 5vw, 56px);
+      font-weight: 800;
+      letter-spacing: -2px;
+      line-height: 1;
+      margin-bottom: 48px;
+    }
+
+    /* ─── TEAM ─── */
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2px;
+    }
+
+    .team-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 32px 24px;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.3s, border-color 0.3s;
+      cursor: default;
+    }
+
+    .team-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: var(--accent);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.3s;
+    }
+
+    .team-card:hover { transform: translateY(-4px); border-color: var(--accent); }
+    .team-card:hover::before { transform: scaleX(1); }
+
+    .team-avatar {
+      width: 60px; height: 60px;
+      border-radius: 4px;
+      background: var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-head);
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--accent);
+      margin-bottom: 20px;
+      border: 1px solid var(--border);
+    }
+
+    .team-name {
+      font-family: var(--font-head);
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .team-role { color: var(--accent); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; }
+    .team-desc { color: var(--muted); font-size: 12px; margin-top: 12px; line-height: 1.6; }
+
+    /* ─── MISSIONS ─── */
+    .missions-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; }
+
+    .mission-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 40px 36px;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.3s;
+    }
+
+    .mission-card:hover { border-color: var(--accent3); }
+
+    .mission-ep {
+      font-size: 11px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .ep1 { color: var(--accent); }
+    .ep2 { color: var(--accent2); }
+
+    .mission-num {
+      font-family: var(--font-head);
+      font-size: 80px;
+      font-weight: 800;
+      color: var(--border);
+      position: absolute;
+      top: 20px; right: 24px;
+      line-height: 1;
+      pointer-events: none;
+      transition: color 0.3s;
+    }
+
+    .mission-card:hover .mission-num { color: rgba(124,107,255,0.15); }
+
+    .mission-title {
+      font-family: var(--font-head);
+      font-size: 24px;
+      font-weight: 700;
+      margin-bottom: 16px;
+      line-height: 1.1;
+    }
+
+    .mission-desc { color: var(--muted); font-size: 12px; line-height: 1.8; }
+
+    .mission-tags {
+      display: flex; flex-wrap: wrap; gap: 6px;
+      margin-top: 20px;
+    }
+
+    .tag {
+      padding: 4px 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    /* ─── ROBOT ─── */
+    .robot-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0;
+      padding: 60px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+      align-items: center;
+    }
+
+    .robot-photo {
+      aspect-ratio: 4/3;
+      background: var(--card);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      font-size: 12px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .robot-photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .robot-photo-placeholder {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      color: var(--muted);
+    }
+
+    .robot-photo-placeholder svg { opacity: 0.4; }
+
+    .spec-list { display: flex; flex-direction: column; gap: 16px; }
+
+    .spec-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .spec-item:last-child { border-bottom: none; padding-bottom: 0; }
+
+    .spec-key { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; }
+    .spec-val { color: var(--accent); font-weight: 700; font-size: 13px; }
+
+    /* ─── CODE SECTION ─── */
+    .code-block {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent3);
+      padding: 28px 32px;
+      border-radius: 0;
+      font-size: 12px;
+      line-height: 2;
+      color: var(--muted);
+      overflow-x: auto;
+    }
+
+    .code-block .kw { color: var(--accent3); }
+    .code-block .fn { color: var(--accent); }
+    .code-block .cm { color: #3a3a5a; }
+    .code-block .str { color: var(--accent2); }
+    .code-block .num { color: #ffcb6b; }
+
+    /* ─── FOOTER ─── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .footer-logo {
+      font-family: var(--font-head);
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    /* ─── ANIMATIONS ─── */
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeInRight {
+      from { opacity: 0; transform: translateY(-50%) translateX(40px); }
+      to { opacity: 1; transform: translateY(-50%) translateX(0); }
+    }
+
+    /* Observer fade-in */
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* ─── ROBOT SVG ─── */
+    .robot-svg { width: 100%; height: 100%; }
+
+    /* ─── SCROLLBAR ─── */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+    @media (max-width: 900px) {
+      .team-grid { grid-template-columns: 1fr 1fr; }
+      .missions-layout { grid-template-columns: 1fr; }
+      .robot-section { grid-template-columns: 1fr; gap: 32px; }
+      .hero-robot { display: none; }
+      nav { padding: 16px 20px; }
+      .nav-links { gap: 16px; }
+      section { padding: 60px 20px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <div class="nav-logo">EV3<span>olution</span></div>
+    <div class="nav-links">
+      <a href="#equipe">Équipe</a>
+      <a href="#robot">Robot</a>
+      <a href="#missions">Missions</a>
+      <a href="#code">Code</a>
+      <a href="programmes.html">Programmes</a>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-grid"></div>
+    <div class="hero-glow"></div>
+    <div class="hero-glow2"></div>
+
+    <div class="hero-content">
+      <div class="hero-tag">GEII · Projet Lego Mindstorms EV3 · 2025–2026</div>
+      <h1 class="hero-title">
+        <span class="line1">TEAM</span>
+        <span class="line2">EV3OLUTION</span>
+        <span class="line3">Robot · Labyrinthe · Course</span>
+      </h1>
+      <p class="hero-desc">
+        Quatre étudiants. Un robot. Deux épisodes pour le conquérir.
+        Du labyrinthe aux 24h de Vélizy, on est là pour gagner.
+      </p>
+      <div class="hero-stats">
+        <div class="stat">
+          <span class="stat-num">4</span>
+          <span class="stat-label">Membres</span>
+        </div>
+        <div class="stat">
+          <span class="stat-num">4</span>
+          <span class="stat-label">Missions</span>
+        </div>
+        <div class="stat">
+          <span class="stat-num">2</span>
+          <span class="stat-label">Épisodes</span>
+        </div>
+        <div class="stat">
+          <span class="stat-num">∞</span>
+          <span class="stat-label">Motivation</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Robot SVG décoratif -->
+    <div class="hero-robot">
+      <svg viewBox="0 0 200 260" fill="none" xmlns="http://www.w3.org/2000/svg" class="robot-svg">
+        <!-- Corps -->
+        <rect x="50" y="80" width="100" height="120" rx="6" fill="#1a1a26" stroke="#00f5a0" stroke-width="1.5"/>
+        <!-- Tête -->
+        <rect x="60" y="40" width="80" height="50" rx="6" fill="#12121a" stroke="#00f5a0" stroke-width="1.5"/>
+        <!-- Yeux -->
+        <rect x="70" y="52" width="24" height="16" rx="2" fill="#00f5a0" opacity="0.8">
+          <animate attributeName="opacity" values="0.8;0.3;0.8" dur="2s" repeatCount="indefinite"/>
+        </rect>
+        <rect x="106" y="52" width="24" height="16" rx="2" fill="#00f5a0" opacity="0.8">
+          <animate attributeName="opacity" values="0.8;0.3;0.8" dur="2s" begin="0.1s" repeatCount="indefinite"/>
+        </rect>
+        <!-- Écran -->
+        <rect x="62" y="100" width="76" height="40" rx="3" fill="#0a0a0f" stroke="#2a2a3d" stroke-width="1"/>
+        <text x="100" y="126" text-anchor="middle" fill="#00f5a0" font-size="10" font-family="JetBrains Mono">READY</text>
+        <!-- Boutons -->
+        <circle cx="75" cy="158" r="8" fill="#ff6b35" opacity="0.8"/>
+        <circle cx="100" cy="158" r="8" fill="#7c6bff" opacity="0.8"/>
+        <circle cx="125" cy="158" r="8" fill="#00f5a0" opacity="0.8"/>
+        <!-- Roues -->
+        <ellipse cx="60" cy="190" rx="12" ry="16" fill="#12121a" stroke="#2a2a3d" stroke-width="1.5"/>
+        <ellipse cx="140" cy="190" rx="12" ry="16" fill="#12121a" stroke="#2a2a3d" stroke-width="1.5"/>
+        <!-- Bras -->
+        <rect x="20" y="90" width="28" height="12" rx="3" fill="#1a1a26" stroke="#2a2a3d" stroke-width="1"/>
+        <rect x="152" y="90" width="28" height="12" rx="3" fill="#1a1a26" stroke="#2a2a3d" stroke-width="1"/>
+        <!-- Antenne -->
+        <line x1="100" y1="40" x2="100" y2="22" stroke="#00f5a0" stroke-width="1.5"/>
+        <circle cx="100" cy="18" r="4" fill="#00f5a0">
+          <animate attributeName="r" values="4;6;4" dur="1.5s" repeatCount="indefinite"/>
+          <animate attributeName="opacity" values="1;0.4;1" dur="1.5s" repeatCount="indefinite"/>
+        </circle>
+      </svg>
+    </div>
+  </div>
+
+  <!-- ÉQUIPE -->
+  <section id="equipe">
+    <div class="reveal">
+      <div class="section-tag">L'équipe</div>
+      <h2 class="section-title">Qui sommes-<br>nous ?</h2>
+    </div>
+    <div class="team-grid reveal">
+      <div class="team-card">
+        <div class="team-avatar">VCC</div>
+        <div class="team-name">Vallentine<br>Cavaillé-Colle</div>
+        <div class="team-role">Membre</div>
+        <div class="team-desc">— Rôle à compléter —</div>
+      </div>
+      <div class="team-card">
+        <div class="team-avatar">RD</div>
+        <div class="team-name">Romain<br>Danard</div>
+        <div class="team-role">Membre</div>
+        <div class="team-desc">— Rôle à compléter —</div>
+      </div>
+      <div class="team-card">
+        <div class="team-avatar">JM</div>
+        <div class="team-name">Judes<br>Monda</div>
+        <div class="team-role">Membre</div>
+        <div class="team-desc">— Rôle à compléter —</div>
+      </div>
+      <div class="team-card">
+        <div class="team-avatar">EB</div>
+        <div class="team-name">Eugene<br>Bertel</div>
+        <div class="team-role">Membre</div>
+        <div class="team-desc">— Rôle à compléter —</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ROBOT -->
+  <section id="robot" style="padding-top: 0;">
+    <div class="reveal">
+      <div class="section-tag">Notre machine</div>
+      <h2 class="section-title">Le Robot</h2>
+    </div>
+    <div class="robot-section reveal">
+      <div class="robot-photo">
+        <!-- Remplace cette div par une vraie photo : <img src="photos/robot.jpg" alt="Notre robot EV3"> -->
+        <div class="robot-photo-placeholder">
+          <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#6b6b8a" stroke-width="1">
+            <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/>
+            <polyline points="21 15 16 10 5 21"/>
+          </svg>
+          <span>Ajoute une photo ici :<br><code>photos/robot.jpg</code></span>
+        </div>
+      </div>
+      <div>
+        <h3 style="font-family: var(--font-head); font-size: 28px; font-weight: 800; margin-bottom: 28px; letter-spacing: -1px;">Caractéristiques</h3>
+        <div class="spec-list">
+          <div class="spec-item">
+            <span class="spec-key">Brique</span>
+            <span class="spec-val">LEGO Mindstorms EV3</span>
+          </div>
+          <div class="spec-item">
+            <span class="spec-key">Moteurs</span>
+            <span class="spec-val">3× Servomoteurs</span>
+          </div>
+          <div class="spec-item">
+            <span class="spec-key">Capteurs</span>
+            <span class="spec-val">Ultrason · Couleur × 2 · Gyro · Contact × 2</span>
+          </div>
+          <div class="spec-item">
+            <span class="spec-key">Épisode 1 — Langage</span>
+            <span class="spec-val">RobotC</span>
+          </div>
+          <div class="spec-item">
+            <span class="spec-key">Épisode 2 — Langage</span>
+            <span class="spec-val">EV3 MicroPython</span>
+          </div>
+          <div class="spec-item">
+            <span class="spec-key">Design</span>
+            <span class="spec-val">— À compléter —</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MISSIONS -->
+  <section id="missions">
+    <div class="reveal">
+      <div class="section-tag">Les épreuves</div>
+      <h2 class="section-title">Nos missions</h2>
+    </div>
+    <div class="missions-layout">
+
+      <div class="mission-card reveal">
+        <span class="mission-num">01</span>
+        <div class="mission-ep ep1">Épisode 1 · Labyrinthe</div>
+        <h3 class="mission-title">Sortir du<br>labyrinthe</h3>
+        <p class="mission-desc">
+          Partir d'un point de départ, traverser un labyrinthe inconnu fait de couloirs perpendiculaires de 50 cm, détecter la sortie (balise jaune au sol) et faire un tour complet à 360° à l'arrivée.
+        </p>
+        <div class="mission-tags">
+          <span class="tag">Ultrason</span>
+          <span class="tag">Couleur</span>
+          <span class="tag">Gyroscope</span>
+          <span class="tag">RobotC</span>
+        </div>
+      </div>
+
+      <div class="mission-card reveal">
+        <span class="mission-num">02</span>
+        <div class="mission-ep ep1">Épisode 1 · Labyrinthe</div>
+        <h3 class="mission-title">Échapper<br>au piège</h3>
+        <p class="mission-desc">
+          Détecter une balise rouge au sol, reculer de 30 cm, appuyer sur la pastille de désactivation sur le mur droit (15 cm de hauteur), émettre un son, puis continuer jusqu'à la sortie.
+        </p>
+        <div class="mission-tags">
+          <span class="tag">Contact</span>
+          <span class="tag">Couleur</span>
+          <span class="tag">Son</span>
+          <span class="tag">RobotC</span>
+        </div>
+      </div>
+
+      <div class="mission-card reveal">
+        <span class="mission-num">03</span>
+        <div class="mission-ep ep2">Épisode 2 · Course</div>
+        <h3 class="mission-title">Les tours<br>de piste</h3>
+        <p class="mission-desc">
+          Suivre une ligne noire de ~2 cm de large sur fond blanc, parcourir 2 tours complets le plus vite possible. Chronomètre déclenché et arrêté sur la balise de départ/arrivée. Affichage du temps.
+        </p>
+        <div class="mission-tags">
+          <span class="tag">Couleur × 2</span>
+          <span class="tag">Gyroscope</span>
+          <span class="tag">MicroPython</span>
+        </div>
+      </div>
+
+      <div class="mission-card reveal">
+        <span class="mission-num">04</span>
+        <div class="mission-ep ep2">Épisode 2 · Course</div>
+        <h3 class="mission-title">L'obstacle !</h3>
+        <p class="mission-desc">
+          Détecter et contourner un obstacle (15×10×20 cm) placé sur la ligne droite. Au 2ème passage, arrêt 5s (pit stop), demi-tour, 2ème tour en sens inverse avec nouvel évitement. Arrêt définitif.
+        </p>
+        <div class="mission-tags">
+          <span class="tag">Ultrason</span>
+          <span class="tag">Couleur × 2</span>
+          <span class="tag">MicroPython</span>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- CODE -->
+  <section id="code" style="padding-top: 0;">
+    <div class="reveal">
+      <div class="section-tag">Programmation</div>
+      <h2 class="section-title">Notre code</h2>
+    </div>
+    <p style="color: var(--muted); max-width: 600px; margin-bottom: 40px; line-height: 1.8;" class="reveal">
+      L'épisode 1 est programmé en <strong style="color: var(--text);">RobotC</strong>, l'épisode 2 en <strong style="color: var(--text);">EV3 MicroPython</strong>.
+      Certaines parties du code ont été développées avec l'aide d'une IA (environ <strong style="color: var(--accent);">—% IA</strong>), mais tous les algorithmes ont été compris et maîtrisés par l'équipe.
+    </p>
+    <div class="code-block reveal">
+      <span class="cm">// Mission 1 — Algorithme de sortie de labyrinthe (RobotC)</span><br>
+      <span class="cm">// Stratégie : règle de la main droite</span><br>
+      <br>
+      <span class="kw">task</span> <span class="fn">main</span>() {<br>
+      &nbsp;&nbsp;<span class="cm">// Initialisation des capteurs</span><br>
+      &nbsp;&nbsp;SensorType[S1] = sensorEV3_Ultrasonic;<br>
+      &nbsp;&nbsp;SensorType[S2] = sensorEV3_Color;<br>
+      &nbsp;&nbsp;SensorType[S3] = sensorEV3_Gyro;<br>
+      <br>
+      &nbsp;&nbsp;<span class="kw">while</span>(<span class="fn">getColorCode</span>(S2) != <span class="num">YELLOW</span>) {<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;<span class="cm">// Code à compléter avec votre algorithme</span><br>
+      &nbsp;&nbsp;}<br>
+      &nbsp;&nbsp;<span class="cm">// Tour complet à l'arrivée</span><br>
+      &nbsp;&nbsp;<span class="fn">rotateDegrees</span>(<span class="num">360</span>);<br>
+      }
+    </div>
+    <div style="margin-top: 16px;" class="reveal">
+      <a href="programmes.html" style="color: var(--accent); text-decoration: none; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; border-bottom: 1px solid var(--accent); padding-bottom: 2px;">
+        Voir tous les programmes →
+      </a>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-logo">EV3<span style="color: var(--accent2);">olution</span></div>
+    <div>Projet GEII · Lego Mindstorms EV3 · 2025–2026</div>
+    <div>10 juin & 18 juin 2026</div>
+  </footer>
+
+  <script>
+    // Reveal on scroll
+    const reveals = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((e, i) => {
+        if (e.isIntersecting) {
+          setTimeout(() => e.target.classList.add('visible'), i * 80);
+          observer.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.1 });
+    reveals.forEach(el => observer.observe(el));
+  </script>
+</body>
+</html>
